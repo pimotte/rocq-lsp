@@ -48,12 +48,12 @@ index 5321357a1c..513677565f 100644
 +                            fun () -> expired := true; interrupt := true);
 +  let protect () = jscoq_event_yield (); timeout_deadline := None;
 +                   interrupt := false in
-+  let res = try Ok (unwind ~protect (fun () -> f x))
-+            with Sys.Break -> if !expired then Error Exninfo.null else raise Sys.Break in
-+  if !expired then Error Exninfo.null
++  let res = try Some (unwind ~protect (fun () -> f x))
++            with Sys.Break -> if !expired then None else raise Sys.Break in
++  if !expired then None
 +  else res
 +
- type timeout = { timeout : 'a 'b. float -> ('a -> 'b) -> 'a -> ('b, Exninfo.info) result }
+ type timeout = { timeout : 'a 'b. float -> ('a -> 'b) -> 'a -> 'b option }
  
 -let timeout_fun = match Sys.os_type with
 -| "Unix" | "Cygwin" -> { timeout = unix_timeout }

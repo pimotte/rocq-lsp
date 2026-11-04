@@ -109,6 +109,11 @@ jobs:
           ocaml-compiler: "ocaml-variants.4.12.0+options,ocaml-option-32bit"
           dune-cache: true
 
+      # dune 3.24 removed the coq build language used by Rocq 9.0, and
+      # dune >= 3.23 needs OCaml 4.14 (via a secondary compiler).
+      - name: Pin dune
+        run: opam pin add dune 3.22.0 -y
+
       - name: 💉💉💉 Patch Coq
         run: make patch-for-js
 

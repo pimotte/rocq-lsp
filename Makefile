@@ -211,7 +211,9 @@ COQ_CORE_VERSION=9.0.0
 COQ_CORE_NAME:=rocq-runtime
 # Waterproof version
 # WP_VERSION=none
-WP_VERSION=3.0.0+9.0
+WP_VERSION=3.1.0+9.0
+# RUG Analysis library for Waterproof, not on opam yet
+AR_SRC=git+https://github.com/impermeable/analysis-rug.git\#fix/rocq-9.0
 
 .PHONY: wp
 wp:
@@ -221,6 +223,7 @@ else ifeq ($(WP_VERSION),none)
 	@echo "no waterproof install for this version"
 else
 	opam install coq-waterproof.$(WP_VERSION)
+	opam pin add -y waterproof-analysis $(AR_SRC)
 endif
 
 ifdef VENDORED_SETUP

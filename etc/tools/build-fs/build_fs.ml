@@ -170,7 +170,7 @@ let build_entries ~oldbase ~newbase ?pat () =
       files;
   List.map (make_entry ~oldbase ~newbase) files
 
-let find_plugins ~config:{ Rocq_config.rocq_root; _ } =
+let find_plugins ~config:{ Rocq_config.opam_root; rocq_root; _ } =
   (* Rocq plugins *)
   let pat = Str.regexp "plugins/.*/.*.cma\\|META" in
   let rocq_entries =
@@ -183,7 +183,12 @@ let find_plugins ~config:{ Rocq_config.rocq_root; _ } =
   let serlib_entries =
     build_entries ~oldbase:serlib_root ~newbase:"/static/lib/coq-lsp/" ~pat ()
   in
-  let wp_root = "_build/install/default/lib/coq-waterproof/" in
+  (* Waterproof is vendored in dev builds, installed with opam otherwise *)
+  let wp_root =
+    let vendored = "_build/install/default/lib/coq-waterproof/" in
+    if Sys.file_exists vendored then vendored
+    else opam_root / "coq-waterproof" / ""
+  in
   let waterproof_entries =
     if Sys.file_exists wp_root then
       let pat = Str.regexp "plugin/.*.cma\\|META" in
